@@ -1,0 +1,90 @@
+:root{
+    --bg: #f6d7db;         /* warm light pink */
+    --bg2:#f3c8cf;         /* slightly deeper */
+    --panel:#fff6f7;       /* creamy pink-white */
+    --ink:#3b2b2d;         /* warm dark text */
+    --muted:#6f555a;
+  
+    --node:#fff7f8;
+    --nodeStroke:#b98a92;
+    --wire:#a35f6c;
+    --wireHot:#8f3f52;
+  
+    --grid: rgba(167, 104, 118, 0.18);
+    --shadow: rgba(60, 35, 40, 0.12);
+  }
+  
+  *{ box-sizing:border-box; }
+  html,body{ height:100%; }
+  body{
+    margin:0;
+    font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+    color:var(--ink);
+    background: radial-gradient(1200px 800px at 30% 20%, var(--panel), transparent 60%),
+                radial-gradient(900px 700px at 80% 30%, var(--bg2), transparent 55%),
+                linear-gradient(180deg, var(--bg), var(--bg2));
+  }
+  
+  .topbar{
+    height:56px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 16px;
+    background: rgba(255, 246, 247, 0.65);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(185, 138, 146, 0.35);
+  }
+  
+  .brand{
+    font-weight:700;
+    letter-spacing:0.5px;
+  }
+  .hint{
+    color:var(--muted);
+    font-size:13px;
+  }
+  
+  .stage{
+    height: calc(100% - 56px);
+    padding:14px;
+  }
+  
+  #editor{
+    width: 100%;
+    height: 100%;
+    display:block;
+    border-radius: 18px;
+    background: rgba(255, 246, 247, 0.55);
+    box-shadow: 0 12px 35px var(--shadow);
+    border: 1px solid rgba(185, 138, 146, 0.35);
+  }
+
+  .palette{
+    position:absolute;
+    left: 22px;
+    top: 76px;
+    display:flex;
+    gap:8px;
+    padding:10px;
+    border-radius:16px;
+    background: rgba(255,246,247,0.75);
+    border: 1px solid rgba(185, 138, 146, 0.35);
+    box-shadow: 0 10px 25px rgba(60,35,40,0.10);
+    backdrop-filter: blur(10px);
+    user-select:none;
+  }
+  
+  .palette button{
+    border: 1px solid rgba(185, 138, 146, 0.55);
+    background: rgba(255, 247, 248, 0.9);
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 8px 10px;
+    cursor:pointer;
+    font-weight:600;
+  }
+  .palette button:hover{
+    transform: translateY(-1px);
+  }
+  

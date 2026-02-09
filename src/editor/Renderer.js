@@ -63,7 +63,7 @@ export class Renderer {
   
     drawWire(wire) {
       const ctx = this.ctx;
-  
+      
       const a = this.getPortAnchor(wire.output, true);
       const b = this.getPortAnchor(wire.input, false);
   
@@ -91,76 +91,72 @@ export class Renderer {
   
     drawNode(node) {
       const ctx = this.ctx;
+      const z = this.camera.zoom;
+    
       const { x, y } = this.camera.worldToScreen(node.x, node.y);
-  
+    
       const nodeFill = getComputedStyle(document.documentElement).getPropertyValue("--node").trim();
       const nodeStroke = getComputedStyle(document.documentElement).getPropertyValue("--nodeStroke").trim();
-  
-      const w = node.width;
-      const h = node.height;
-  
-      // Card
+    
+      const w = node.width * z;
+      const h = node.height * z;
+    
       ctx.save();
       ctx.fillStyle = nodeFill;
       ctx.strokeStyle = nodeStroke;
-      ctx.lineWidth = 2;
-  
-      this.roundRect(ctx, x, y, w, h, 14);
+      ctx.lineWidth = 2 * z;
+    
+      this.roundRect(ctx, x, y, w, h, 14 * z);
       ctx.fill();
       ctx.stroke();
-  
+    
       // Title
       ctx.fillStyle = "#3b2b2d";
-      ctx.font = "600 13px ui-sans-serif, system-ui";
-      ctx.fillText(node.name ?? node.type, x + 10, y + 18);
-  
-      // Ports
+      ctx.font = `${Math.max(10, 13 * z)}px ui-sans-serif, system-ui`;
+      ctx.fillText(node.name ?? node.type, x + 10 * z, y + 18 * z);
+    
       this.drawPorts(node);
-  
+    
       ctx.restore();
-    }
-  
+    } 
+
     drawPorts(node) {
-      const ctx = this.ctx;
-  
-      const left = node.inputs;
-      const right = node.outputs;
-  
-      // Inputs on left edge
-      for (let i = 0; i < left.length; i++) {
-        const p = left[i];
+      const z = this.camera.zoom;
+    
+      // Inputs on left
+      for (const p of node.inputs) {
         const pos = this.getPortAnchor(p, false);
         this.drawPortDot(pos.x, pos.y, p);
-        this.drawPortLabel(pos.x + 10, pos.y + 4, p.name);
+        this.drawPortLabel(pos.x + 10 * z, pos.y + 4 * z, p.name);
       }
-  
-      // Outputs on right edge
-      for (let i = 0; i < right.length; i++) {
-        const p = right[i];
+    
+      // Outputs on right
+      for (const p of node.outputs) {
         const pos = this.getPortAnchor(p, true);
         this.drawPortDot(pos.x, pos.y, p);
-        this.drawSignalValue(pos.x + 10, pos.y + 4, p.signal);
-        this.drawPortLabel(pos.x - 42, pos.y + 4, p.name, "right");
+        this.drawSignalValue(pos.x + 10 * z, pos.y + 4 * z, p.signal);
+        this.drawPortLabel(pos.x - 42 * z, pos.y + 4 * z, p.name, "right");
       }
     }
+    
   
     drawPortDot(x, y, port) {
       const ctx = this.ctx;
+      const z = this.camera.zoom;
       const nodeStroke = getComputedStyle(document.documentElement).getPropertyValue("--nodeStroke").trim();
-  
+
       const sig = port.signal;
       const hot = sig.get() !== null && sig.get() !== 0;
-  
+
       ctx.save();
       ctx.fillStyle = hot ? "rgba(143,63,82,0.95)" : "rgba(185,138,146,0.9)";
       ctx.strokeStyle = nodeStroke;
-      ctx.lineWidth = 2;
-  
+      ctx.lineWidth = 2 * z;
+
       ctx.beginPath();
-      ctx.arc(x, y, 6.2, 0, Math.PI * 2);
+      ctx.arc(x, y, 6.2 * z, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-  
       ctx.restore();
     }
   

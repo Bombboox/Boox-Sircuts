@@ -1,5 +1,5 @@
 export class Editor {
-    constructor({ canvas, circuit, renderer, camera, simulator, factory }) {
+    constructor({ canvas, circuit, renderer, camera, simulator, factory }) {     
       this.canvas = canvas;
       this.circuit = circuit;
       this.renderer = renderer;
@@ -18,7 +18,17 @@ export class Editor {
       this.wirePreviewTo = null;  // screen coords for preview
   
       this.snap = 14; // grid-ish snap feel
-  
+
+      this.panning = false;
+      this.panLast = { x: 0, y: 0 };
+      this.spaceDown = false;
+      
+      this._onKeyUp = (e) => this.onKeyUp(e);
+      window.addEventListener("keyup", this._onKeyUp);
+
+      this._onWheel = (e) => this.onWheel(e);
+      this.canvas.addEventListener("wheel", this._onWheel, { passive: false });
+      
       // bind
       this._onPointerDown = (e) => this.onPointerDown(e);
       this._onPointerMove = (e) => this.onPointerMove(e);
@@ -34,6 +44,8 @@ export class Editor {
     }
   
     destroy() {
+      window.removeEventListener("keyup", this._onKeyUp);
+      this.canvas.removeEventListener("wheel", this._onWheel);
       this.canvas.removeEventListener("pointerdown", this._onPointerDown);
       window.removeEventListener("pointermove", this._onPointerMove);
       window.removeEventListener("pointerup", this._onPointerUp);
@@ -65,11 +77,26 @@ export class Editor {
         this.selectedNodeId = null;
         this.simulator.step();
       }
+
+      if (e.key === " ") this.spaceDown = true;
+    }
+
+    onKeyUp(e) {
+      if (e.key === " ") this.spaceDown = false;
     }
   
     onPointerDown(e) {
       const p = this.getMouseScreen(e);
       const w = this.camera.screenToWorld(p.x, p.y);
+
+            // Start panning: middle mouse OR Space+Left
+      if (e.button === 1 || (this.spaceDown && e.button === 0)) {
+        const p = this.getMouseScreen(e);
+        this.panning = true;
+        this.panLast = { x: p.x, y: p.y };
+        this.canvas.setPointerCapture?.(e.pointerId);
+        return;
+      }
   
       // 1) If clicking a port: start wiring
       const hitPort = this.hitTestPort(p.x, p.y);
@@ -116,6 +143,15 @@ export class Editor {
     onPointerMove(e) {
       const p = this.getMouseScreen(e);
       const w = this.camera.screenToWorld(p.x, p.y);
+
+      if (this.panning) {
+        const p = this.getMouseScreen(e);
+        const dx = p.x - this.panLast.x;
+        const dy = p.y - this.panLast.y;
+        this.panLast = { x: p.x, y: p.y };
+        this.camera.panByScreen(dx, dy);
+        return;
+      }
   
       if (this.wiringFromPort) {
         this.wirePreviewTo = { x: p.x, y: p.y };
@@ -136,6 +172,11 @@ export class Editor {
     }
   
     onPointerUp(e) {
+      if (this.panning) {
+        this.panning = false;
+        return;
+      }
+      
       const p = this.getMouseScreen(e);
   
       // finish wiring if in wiring mode
@@ -162,6 +203,15 @@ export class Editor {
   
       this.draggingNode = null;
     }
+
+    onWheel(e) {
+      e.preventDefault();
+      const p = this.getMouseScreen(e);
+    
+      // Trackpad gives small deltas; wheel gives bigger
+      const zoomFactor = e.deltaY < 0 ? 1.08 : 0.92;
+      this.camera.zoomAt(p.x, p.y, zoomFactor);
+    }    
   
     // ---------- Rendering hook ----------
     render() {
@@ -203,6 +253,8 @@ export class Editor {
         ctx.stroke();
         ctx.restore();
       }
+
+      this.canvas.style.cursor = this.panning || this.spaceDown ? "grab" : "default";
     }
   
     // ---------- Hit testing ----------
@@ -221,9 +273,10 @@ export class Editor {
       for (let i = nodes.length - 1; i >= 0; i--) {
         const n = nodes[i];
         const p = this.camera.worldToScreen(n.x, n.y);
+        const z = this.camera.zoom;
         if (
-          sx >= p.x && sx <= p.x + n.width &&
-          sy >= p.y && sy <= p.y + n.height
+          sx >= p.x && sx <= p.x + n.width * z &&
+          sy >= p.y && sy <= p.y + n.height * z
         ) return n;
       }
       return null;
